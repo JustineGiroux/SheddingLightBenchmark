@@ -1,0 +1,132 @@
+{
+  "17": {
+    "inputs": {
+      "image": "INPUT_IMAGE_PLACEHOLDER.png [input]"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image — receives an RGBA PNG where alpha=0 marks the inpaint region"
+    }
+  },
+  "54": {
+    "inputs": {
+      "images": ["47:8", 0]
+    },
+    "class_type": "SaveImageWebsocket",
+    "_meta": {
+      "title": "SaveImageWebsocket — returns the result over WebSocket"
+    }
+  },
+  "47:34": {
+    "inputs": {
+      "clip_name1": "clip_l.safetensors",
+      "clip_name2": "t5xxl_fp16.safetensors",
+      "type": "flux",
+      "device": "default"
+    },
+    "class_type": "DualCLIPLoader",
+    "_meta": {
+      "title": "DualCLIPLoader"
+    }
+  },
+  "47:26": {
+    "inputs": {
+      "guidance": 100,
+      "conditioning": ["47:23", 0]
+    },
+    "class_type": "FluxGuidance",
+    "_meta": {
+      "title": "FluxGuidance"
+    }
+  },
+  "47:32": {
+    "inputs": {
+      "vae_name": "ae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE"
+    }
+  },
+  "47:31": {
+    "inputs": {
+      "unet_name": "flux1-fill-dev.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Diffusion Model — replace with your model checkpoint"
+    }
+  },
+  "47:46": {
+    "inputs": {
+      "conditioning": ["47:23", 0]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "ConditioningZeroOut — negative conditioning"
+    }
+  },
+  "47:23": {
+    "inputs": {
+      "text": "inpaint two perfectly round light grey matte spheres, fully visible, with smooth, uniform Lambertian shading that accurately responds to the existing scene lighting. The spheres are directly in front of the camera and appear in front of everything. There should be two spheres over the two circular grey masks in the image.",
+      "clip": ["47:34", 0]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Positive Prompt)"
+    }
+  },
+  "47:39": {
+    "inputs": {
+      "strength": 1,
+      "model": ["47:31", 0]
+    },
+    "class_type": "DifferentialDiffusion",
+    "_meta": {
+      "title": "DifferentialDiffusion"
+    }
+  },
+  "47:8": {
+    "inputs": {
+      "samples": ["47:3", 0],
+      "vae": ["47:32", 0]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode"
+    }
+  },
+  "47:38": {
+    "inputs": {
+      "noise_mask": true,
+      "positive": ["47:26", 0],
+      "negative": ["47:46", 0],
+      "vae": ["47:32", 0],
+      "pixels": ["17", 0],
+      "mask": ["17", 1]
+    },
+    "class_type": "InpaintModelConditioning",
+    "_meta": {
+      "title": "InpaintModelConditioning — pixels and mask from LoadImage"
+    }
+  },
+  "47:3": {
+    "inputs": {
+      "seed": 0,
+      "steps": 20,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 1,
+      "model": ["47:39", 0],
+      "positive": ["47:38", 0],
+      "negative": ["47:38", 1],
+      "latent_image": ["47:38", 2]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler — seed is set at runtime by the driver script"
+    }
+  }
+}

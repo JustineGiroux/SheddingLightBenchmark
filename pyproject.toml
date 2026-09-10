@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shedding-light-benchmark"
+version = "0.1.0"
+description = "Evaluate lighting understanding in generative image models"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+authors = [
+    {name = "Justine Giroux"},
+    {name = "Jack Oliver Hilliard"},
+    {name = "Yannick Hold-Geoffroy"},
+    {name = "Javier Vazquez-Corral"},
+    {name = "Jean-François Lalonde"},
+]
+dependencies = [
+    "numpy>=1.24",
+    "Pillow>=9.0",
+    "opencv-python-headless>=4.5",
+    "torch>=2.0",
+    "torchvision>=0.15",
+    "scipy>=1.10",
+    "scikit-image>=0.20",
+    "tqdm>=4.60",
+    "matplotlib>=3.6",
+    "seaborn>=0.12",
+    "pandas>=1.5",
+    "huggingface_hub>=0.20",
+]
+
+[project.optional-dependencies]
+colour = ["colour-science>=0.4"]
+detection = ["transformers>=4.40"]
+diffusers = ["diffusers>=0.25", "transformers>=4.40", "accelerate>=0.25"]
+comfyui = ["websocket-client>=1.6"]
+all = ["shedding-light-benchmark[colour,detection,diffusers,comfyui]"]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+shedding-light = "shedding_light.cli:main"
+
+[project.urls]
+Homepage = "https://lvsn.github.io/SheddingLight/"
+Repository = "https://github.com/JustineGiroux/SheddingLightBenchmark"
+Issues = "https://github.com/JustineGiroux/SheddingLightBenchmark/issues"
+
+[tool.setuptools.packages.find]
+include = ["shedding_light*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

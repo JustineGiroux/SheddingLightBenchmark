@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this benchmark, please cite it as below."
+title: "Shedding Light: A Benchmark for Evaluating Lighting Understanding in Generative Image Models"
+type: software
+authors:
+  - family-names: Giroux
+    given-names: Justine
+  - family-names: Hilliard
+    given-names: Jack Oliver
+  - family-names: Hold-Geoffroy
+    given-names: Yannick
+  - family-names: Vazquez-Corral
+    given-names: Javier
+  - family-names: Lalonde
+    given-names: Jean-François
+license: MIT
+repository-code: "https://github.com/JustineGiroux/SheddingLightBenchmark"
+url: "https://lvsn.github.io/SheddingLight/"
+year: 2026
