@@ -2,7 +2,7 @@
 
 > Do generative image models truly understand lighting? This benchmark measures how accurately **16 generative models** reproduce ground-truth illumination when asked to inpaint light probes into real photographs — evaluating direction, colour, and radiance distribution across **1,006 indoor scenes**.
 
-**[Project page](https://lvsn.github.io/SheddingLight/)** &ensp;|&ensp; **Paper (coming soon)**
+**[Project page](https://lvsn.github.io/SheddingLight/)** &ensp;|&ensp; **[Paper](https://arxiv.org/abs/2609.10787)**
 
 ## Installation
 

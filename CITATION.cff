@@ -16,4 +16,8 @@ authors:
 license: MIT
 repository-code: "https://github.com/JustineGiroux/SheddingLightBenchmark"
 url: "https://lvsn.github.io/SheddingLight/"
+identifiers:
+  - type: url
+    value: "https://arxiv.org/abs/2609.10787"
+    description: "arXiv preprint"
 year: 2026

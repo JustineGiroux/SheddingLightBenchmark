@@ -44,6 +44,7 @@ shedding-light = "shedding_light.cli:main"
 
 [project.urls]
 Homepage = "https://lvsn.github.io/SheddingLight/"
+Paper = "https://arxiv.org/abs/2609.10787"
 Repository = "https://github.com/JustineGiroux/SheddingLightBenchmark"
 Issues = "https://github.com/JustineGiroux/SheddingLightBenchmark/issues"
 

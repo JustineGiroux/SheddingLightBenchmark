@@ -17,7 +17,7 @@ size_categories:
 
 Data for the **Shedding Light** benchmark, which evaluates how accurately generative image models reproduce real-world illumination when inpainting light probes into photographs.
 
-**[Project page](https://lvsn.github.io/SheddingLight/)** | **[Code](https://github.com/JustineGiroux/SheddingLightBenchmark)**
+**[Project page](https://lvsn.github.io/SheddingLight/)** | **[Paper](https://arxiv.org/abs/2609.10787)** | **[Code](https://github.com/JustineGiroux/SheddingLightBenchmark)**
 
 ## Dataset structure
 
