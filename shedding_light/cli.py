@@ -222,36 +222,40 @@ def cmd_figures(args):
     """Generate comparison figures (boxenplots) from pre-computed results."""
     from .analysis.figures import generate_boxenplot
     from .io_utils import read_json
-    from .data import ensure_gt, ensure_precomputed, set_data_dir
+    from .data import ensure_gt, find_results_file, load_precomputed, set_data_dir
+    from .models import display_name
+
+    if args.data_dir:
+        set_data_dir(args.data_dir)
 
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    precomputed_dir = ensure_precomputed()
-    gt_dir = ensure_gt()
-
-    models = {}
-    for model_dir in sorted(precomputed_dir.iterdir()):
-        if model_dir.is_dir():
-            ldo_file = model_dir / "light_directions.json"
-            if ldo_file.exists():
-                models[model_dir.name] = read_json(str(ldo_file))
+    kind = args.results
+    models = {
+        display_name(model_id): data
+        for model_id, data in load_precomputed(kind).items()
+    }
+    log.info("Loaded %s results for %d precomputed models", kind, len(models))
 
     if args.add_model:
         add_path = Path(args.add_model)
-        ldo_file = add_path / "light_directions.json"
-        if ldo_file.exists():
-            model_name = args.model_name or add_path.name
-            models[model_name] = read_json(str(ldo_file))
-            log.info("Added model: %s", model_name)
-        else:
-            log.error("No light_directions.json found in %s", add_path)
+        ldo_file = find_results_file(add_path, kind)
+        if ldo_file is None:
+            log.error(
+                "No light direction results found at %s (expected light_directions.json "
+                "or <name>_%s_light_directions.json)", add_path, kind,
+            )
             sys.exit(1)
+        model_name = args.model_name or (add_path.stem if add_path.is_file() else add_path.name)
+        models[model_name] = read_json(str(ldo_file))
+        log.info("Added model: %s", model_name)
 
     if not models:
         log.error("No model data found.")
         sys.exit(1)
 
+    gt_dir = ensure_gt()
     gt_file = gt_dir / "real_probe_light_direction.json"
     if not gt_file.exists():
         log.error("GT light direction file not found: %s", gt_file)
@@ -302,8 +306,14 @@ def main():
     # --- figures ---
     fig_parser = subparsers.add_parser("figures", help="Generate comparison figures")
     fig_parser.add_argument("--output-dir", required=True, help="Output directory for figures")
-    fig_parser.add_argument("--add-model", help="Path to your model's results directory")
+    fig_parser.add_argument("--add-model", help="Path to your model's results directory (or JSON file)")
     fig_parser.add_argument("--model-name", help="Display name for your model")
+    fig_parser.add_argument(
+        "--results", choices=["probe", "chrome_pos_probe"], default="probe",
+        help="Which precomputed results to plot: diffuse probe at the matte-probe "
+             "position (default) or at the chrome-probe position",
+    )
+    fig_parser.add_argument("--data-dir", help="Benchmark data directory (default: $SHEDDING_LIGHT_DATA or ./data)")
 
     args = parser.parse_args()
 

@@ -1,10 +1,14 @@
 """Download and manage benchmark data from Hugging Face Hub.
 
-The benchmark requires three data assets:
-  - gt/                Ground-truth light directions and exclusion lists
-  - precomputed/       Pre-computed results for 16 paper models
+The benchmark data has four subsets:
+  - gt/                Ground-truth light directions and scene lists
+  - precomputed/       Light direction estimates for the 16 paper models, one
+                       directory per model id (see ``shedding_light.models``):
+                       <id>/<id>_probe_light_directions.json and
+                       <id>/<id>_chrome_pos_probe_light_directions.json
   - masks/             GT probe masks for inpainting
-  - inpainted_images/  Full inpainted outputs for 3 open models (FLUX, ZImageTurbo, SDXL)
+  - inpainted_images/  Full inpainted outputs for 3 open models
+                       (FLUX.1-Fill-dev, Z-Image-Turbo, stable-diffusion-2-inpainting)
 
 These are hosted on Hugging Face Hub and downloaded on demand.
 """
@@ -139,3 +143,52 @@ def ensure_masks():
             f"Run 'shedding-light download' or set SHEDDING_LIGHT_DATA."
         )
     return masks_dir
+
+
+def find_results_file(model_dir, kind="probe"):
+    """Locate a light-direction results JSON for one model.
+
+    Accepts the Hugging Face layout (``<id>_probe_light_directions.json`` or
+    ``<id>_chrome_pos_probe_light_directions.json`` inside ``model_dir``), the
+    ``light_directions.json`` written by ``shedding-light evaluate``, or a
+    direct path to a JSON file.  Returns a Path, or None if nothing matches.
+    """
+    model_dir = Path(model_dir)
+    if model_dir.is_file():
+        return model_dir
+    if not model_dir.is_dir():
+        return None
+    suffix = f"_{kind}_light_directions.json"
+    candidates = [model_dir / f"{model_dir.name}{suffix}"]
+    candidates += [
+        p for p in sorted(model_dir.glob(f"*{suffix}"))
+        if kind != "probe" or "_chrome_pos_probe_" not in p.name
+    ]
+    candidates.append(model_dir / "light_directions.json")
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def load_precomputed(kind="probe"):
+    """Load the precomputed results of every model, keyed by model id.
+
+    Args:
+        kind: "probe" (diffuse probe at the matte-probe position, the main
+              benchmark result) or "chrome_pos_probe" (diffuse probe at the
+              chrome-probe position).
+    """
+    from .io_utils import read_json
+
+    precomputed_dir = ensure_precomputed()
+    results = {}
+    for model_dir in sorted(precomputed_dir.iterdir()):
+        if not model_dir.is_dir():
+            continue
+        results_file = find_results_file(model_dir, kind)
+        if results_file is None:
+            log.warning("No %s results found in %s — skipping", kind, model_dir)
+            continue
+        results[model_dir.name] = read_json(str(results_file))
+    return results

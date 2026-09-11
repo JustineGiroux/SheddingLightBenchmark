@@ -48,9 +48,14 @@ def _json_safe_default(obj):
 
 
 def compute_angular_error(vec1, vec2):
-    """Compute angular error in degrees between two direction vectors (or arrays)."""
+    """Compute angular error in degrees between two direction vectors (or arrays).
+
+    Returns a float when both inputs are single vectors, otherwise an array
+    with one entry per row.
+    """
     vec1 = np.asarray(vec1, dtype=np.float64)
     vec2 = np.asarray(vec2, dtype=np.float64)
+    single = vec1.ndim == 1 and vec2.ndim == 1
     if vec1.ndim == 1:
         vec1 = vec1[np.newaxis, :]
     if vec2.ndim == 1:
@@ -59,4 +64,5 @@ def compute_angular_error(vec1, vec2):
         np.linalg.norm(vec1, axis=1) * np.linalg.norm(vec2, axis=1)
     )
     dot = np.clip(dot, -1, 1)
-    return np.degrees(np.arccos(dot))
+    err = np.degrees(np.arccos(dot))
+    return float(err[0]) if single else err

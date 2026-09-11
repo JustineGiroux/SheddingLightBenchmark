@@ -17,7 +17,7 @@ Requires Python 3.9+. Optional extras: `colour`, `detection`, `diffusers`, `comf
 Benchmark data is hosted on [Hugging Face Hub](https://huggingface.co/datasets/JueGiroux/SheddingLightBenchmark) and downloaded automatically when needed.
 
 ```bash
-# Download GT, masks, and precomputed results (~330 MB)
+# Download GT, masks, and precomputed results (~220 MB)
 shedding-light download
 
 # Or just what you need
@@ -34,10 +34,10 @@ The data directory can be overridden with `--data-dir` or the `SHEDDING_LIGHT_DA
 
 | Subset | Description | Size |
 |--------|-------------|------|
-| `gt/` | Ground-truth light directions for 1,006 scenes | ~5 MB |
+| `gt/` | Ground-truth light directions and scene lists | ~5 MB |
 | `masks/` | GT probe masks (matte + mirror, per scene and direction) | ~120 MB |
-| `precomputed/` | Light direction estimates for 16 models | ~208 MB |
-| `inpainted_images/` | Full 1500×1000 inpainted outputs (FLUX, Z-Image Turbo, SD 2.0 Inpaint) | ~122 GB |
+| `precomputed/` | Light direction estimates for the 16 paper models | ~95 MB |
+| `inpainted_images/` | Full 1500×1000 inpainted outputs (FLUX.1 Fill [dev], Z-Image-Turbo, Stable Diffusion 2 Inpainting) | ~122 GB |
 
 ## Usage
 
@@ -61,7 +61,23 @@ shedding-light figures --output-dir figures/
 
 # Add your model to the comparison:
 shedding-light figures --output-dir figures/ --add-model results/ --model-name "My Model"
+
+# Use the results for probes inpainted at the chrome-probe position instead:
+shedding-light figures --output-dir figures/ --results chrome_pos_probe
 ```
+
+`--add-model` accepts the `results/` directory written by `shedding-light evaluate` (containing `light_directions.json`), a directory in the Hugging Face layout described below, or a direct path to a JSON file.
+
+### Precomputed results layout
+
+`precomputed/` holds one directory per model, named by the identifiers in the [Evaluated models](#evaluated-models) table (see `shedding_light/models.py`). Each contains two files:
+
+| File | Content |
+|------|---------|
+| `<id>_probe_light_directions.json` | Light direction estimated from the diffuse probe inpainted at the matte-probe position (the main benchmark result) |
+| `<id>_chrome_pos_probe_light_directions.json` | Light direction estimated from the diffuse probe inpainted at the chrome-probe position |
+
+Both are lists of records `{"scene", "direction_id", "direction_lumiere_x", "direction_lumiere_y", "direction_lumiere_z"}`, using the same convention as `gt/real_probe_light_direction.json`. Open-weight models were run with seed `608313082563526`, the same seed as the released inpainted images. Entries are missing where the pipeline could not detect a usable probe.
 
 ## Method
 
@@ -107,24 +123,26 @@ Both examples default to seed `608313082563526`, which matches the inpainted ima
 
 ## Evaluated models
 
-| Model | Category | Availability |
-|-------|----------|--------------|
-| SD 1.0 Inpaint | Inpainting | Open |
-| SD 2.0 Inpaint | Inpainting | Open |
-| SD 3.5 | Inpainting | Open |
-| FLUX.1 Fill [dev] | Inpainting | Open |
-| FLUX.2 [klein] 4B | Editing | Open |
-| FLUX.2 [dev] | Editing | Open |
-| FLUX.2 [klein] 9B | Editing | Open |
-| Kolors | Inpainting | Open |
-| Z-Image Turbo | Inpainting | Open |
-| HiDream | Editing | Open |
-| Hunyuan 2.1 | Inpainting | Open |
-| Qwen Edit | Editing | Open |
-| Nano Banana 1 (Gemini 2.5 Flash) | Editing | Closed |
-| Nano Banana 2 (Gemini 3.1 Flash) | Editing | Closed |
-| Firefly 5 | Editing | Closed |
-| Photoshop Generative Fill | Inpainting | Closed |
+The identifier is the directory name used in the Hugging Face dataset (the Hub repository name for open-weight models).
+
+| Identifier | Model | Organisation | Category | Availability |
+|------------|-------|--------------|----------|--------------|
+| `stable-diffusion-xl-1.0-inpainting-0.1` | [SDXL 1.0 Inpainting 0.1](https://huggingface.co/diffusers/stable-diffusion-xl-1.0-inpainting-0.1) | Stability AI / Diffusers | Inpainting | Open |
+| `stable-diffusion-2-inpainting` | [Stable Diffusion 2 Inpainting](https://huggingface.co/stabilityai/stable-diffusion-2-inpainting) | Stability AI | Inpainting | Open |
+| `stable-diffusion-3.5` | [Stable Diffusion 3.5](https://huggingface.co/stabilityai/stable-diffusion-3.5-large) | Stability AI | Inpainting | Open |
+| `FLUX.1-Fill-dev` | [FLUX.1 Fill [dev]](https://huggingface.co/black-forest-labs/FLUX.1-Fill-dev) | Black Forest Labs | Inpainting | Open |
+| `FLUX.2-klein-base-4B` | [FLUX.2 [klein] 4B Base](https://huggingface.co/black-forest-labs/FLUX.2-klein-base-4B) | Black Forest Labs | Editing | Open |
+| `FLUX.2-dev` | [FLUX.2 [dev]](https://huggingface.co/black-forest-labs/FLUX.2-dev) | Black Forest Labs | Editing | Open |
+| `FLUX.2-klein-base-9B` | [FLUX.2 [klein] 9B Base](https://huggingface.co/black-forest-labs/FLUX.2-klein-base-9B) | Black Forest Labs | Editing | Open |
+| `Kolors-Inpainting` | [Kolors Inpainting](https://huggingface.co/Kwai-Kolors/Kolors-Inpainting) | Kuaishou | Inpainting | Open |
+| `Z-Image-Turbo` | [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | Alibaba Tongyi-MAI | Inpainting | Open |
+| `HiDream-E1-1` | [HiDream-E1.1](https://huggingface.co/HiDream-ai/HiDream-E1-1) | HiDream AI | Editing | Open |
+| `HunyuanImage-2.1` | [HunyuanImage 2.1](https://huggingface.co/tencent/HunyuanImage-2.1) | Tencent | Inpainting | Open |
+| `Qwen-Image-Edit-2509` | [Qwen-Image-Edit-2509](https://huggingface.co/Qwen/Qwen-Image-Edit-2509) | Alibaba | Editing | Open |
+| `Gemini-2.5-Flash-Image` | Gemini 2.5 Flash Image (Nano Banana) | Google DeepMind | Editing | Closed |
+| `Gemini-3.1-Flash-Image` | Gemini 3.1 Flash Image (Nano Banana 2) | Google DeepMind | Editing | Closed |
+| `Firefly-Image-5` | Adobe Firefly Image Model 5 | Adobe | Editing | Closed |
+| `Photoshop-Generative-Fill` | Photoshop Generative Fill | Adobe | Inpainting | Closed |
 
 ## Metrics
 
@@ -140,7 +158,7 @@ Both examples default to seed `608313082563526`, which matches the inpainted ima
 
 This benchmark builds on the [**Multilum dataset**](https://projects.csail.mit.edu/illumination/) (Murmann et al., ICCV 2019), which provides 1,016 indoor scenes each photographed under 25 calibrated lighting directions. Multilum images are not redistributed here — download them from the [Multilum project page](https://projects.csail.mit.edu/illumination/).
 
-The inpainted images in the HuggingFace dataset were generated by [FLUX.1 Fill [dev]](https://huggingface.co/black-forest-labs/FLUX.1-Fill-dev), [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo), and [Stable Diffusion 2 Inpainting](https://huggingface.co/stabilityai/stable-diffusion-2-inpainting) using the probe masks and Multilum scenes.
+The inpainted images in the HuggingFace dataset were generated by [FLUX.1 Fill [dev]](https://huggingface.co/black-forest-labs/FLUX.1-Fill-dev), [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo), and [Stable Diffusion 2 Inpainting](https://huggingface.co/stabilityai/stable-diffusion-2-inpainting) using the probe masks and Multilum scenes, and are stored under `inpainted_images/FLUX.1-Fill-dev/`, `inpainted_images/Z-Image-Turbo/` and `inpainted_images/stable-diffusion-2-inpainting/`.
 
 ## Testing
 
