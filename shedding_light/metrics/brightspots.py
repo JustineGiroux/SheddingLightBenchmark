@@ -62,7 +62,9 @@ def get_brightspots(image, normals, mask, view_dir, minpct=99.2, area_limit=10):
 
         result.append({"centre": centre, "direction_lumiere": L, "area": area})
 
-    return result, largest[1] - 1, largest_patch
+    # 2026-11-05 off-by-one fix: largest[1] is already the 0-based index of the largest spot in result.
+    # It used to return largest[1] - 1 (the spot listed before the largest; -1 for a single spot).
+    return result, (largest[1] if result else -1), largest_patch
 
 
 def compute_for_probe(probe_path):
